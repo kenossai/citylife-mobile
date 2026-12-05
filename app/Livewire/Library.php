@@ -7,11 +7,14 @@ use App\Support\LibraryStore;
 use App\Support\SeriesData;
 use App\Support\SermonMedia;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Session;
 use Livewire\Component;
 
 #[Layout('components.layouts.main')]
 class Library extends Component
 {
+    /** Remembered, so going back from a series or book returns to the tab it was opened from. */
+    #[Session]
     public string $tab = 'sermons';
 
     public bool $available = true;

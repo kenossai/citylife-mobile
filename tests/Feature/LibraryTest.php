@@ -46,11 +46,9 @@ class LibraryTest extends TestCase
             ->assertDontSee('<span>Events</span>', false);
     }
 
-    public function test_the_home_shortcut_is_library_and_the_more_menu_has_no_bible_entry(): void
+    public function test_the_more_menu_links_to_the_library_and_has_no_bible_entry(): void
     {
-        Livewire::test(Home::class)->assertSee('Library')->assertSee(route('library'), false);
-
-        Livewire::test(More::class)->assertDontSee('href="'.route('bible').'"', false)->assertSee(route('bible-reading-plan'), false);
+        Livewire::test(More::class)->assertSee(route('library'), false)->assertDontSee('href="'.route('bible').'"', false)->assertSee(route('bible-reading-plan'), false);
     }
 
     public function test_recently_played_lists_the_latest_first_without_repeats(): void
@@ -132,5 +130,29 @@ class LibraryTest extends TestCase
         Http::fake(['site.test/api/v1/books/nope' => Http::response([], 404)]);
 
         $this->get(route('library.book', 'nope'))->assertNotFound();
+    }
+
+    public function test_home_offers_a_random_sermon_the_latest_sermons_and_the_reading_plan(): void
+    {
+        Http::fake(['site.test/api/v1/reading-plan' => Http::response(['data' => ['id' => 1, 'title' => 'John in 21 days', 'days' => [['day' => 1], ['day' => 2]]]]), 'site.test/*' => Http::response(['data' => []])]);
+
+        Livewire::test(Home::class)
+            ->assertSee('Play Me Something Good')
+            ->assertSee('from 2 City Life sermons')
+            ->assertSee('2-DAY PLAN')
+            ->assertSee('John in 21 days')
+            ->assertSee('NEW')
+            ->assertSee('More Content')
+            ->assertSee('Walking in Faith')
+            ->call('playSomething')
+            ->assertRedirect();
+    }
+
+    public function test_home_reading_plan_card_shows_where_to_continue(): void
+    {
+        Http::fake(['site.test/api/v1/reading-plan' => Http::response(['data' => ['id' => 1, 'title' => 'John in 21 days', 'days' => [['day' => 1], ['day' => 2]]]]), 'site.test/*' => Http::response(['data' => []])]);
+        session()->put('citylife.reading_progress.1', [1]);
+
+        Livewire::test(Home::class)->assertSee('CONTINUE · DAY 2');
     }
 }

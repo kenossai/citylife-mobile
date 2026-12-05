@@ -14,7 +14,7 @@
     </header>
 
         <div class="sermon-tabs" role="tablist">
-            @foreach (['recent' => 'Recent', 'series' => 'Series', 'popular' => 'Popular'] as $key => $label)
+            @foreach (\App\Livewire\Sermons::TABS as $key => $label)
                 <button type="button" role="tab" aria-selected="{{ $tab === $key ? 'true' : 'false' }}" @class(['active' => $tab === $key]) wire:click="showTab('{{ $key }}')">{{ $label }}</button>
             @endforeach
         </div>

@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Library;
 use App\Livewire\More;
+use App\Livewire\Sermons;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -49,13 +51,12 @@ class NavigationTest extends TestCase
             ->assertSee('data-app-more-navigation', false);
     }
 
-    public function test_home_shows_verse_shortcuts_and_latest_series(): void
+    public function test_home_shows_the_verse_without_the_shortcut_or_series_blocks(): void
     {
         $this->get(route('home'))
-            ->assertSee('Verse of the Day')
-            ->assertSee(route('prayer-requests'), false)
-            ->assertSee(route('small-groups'), false)
-            ->assertSee('Faith Journey');
+            ->assertSee('Matthew 18:20')
+            ->assertDontSee('class="home-shortcuts"', false)
+            ->assertDontSee('Latest Series');
     }
 
     public function test_the_welcome_screen_embeds_the_church_photo_in_the_page(): void
@@ -63,5 +64,19 @@ class NavigationTest extends TestCase
         $photo = base64_encode(file_get_contents(public_path('images/splash-bg.jpg')));
 
         $this->get(route('splash'))->assertOk()->assertSee('data:image/jpeg;base64,'.$photo, false);
+    }
+
+    public function test_a_page_that_does_not_exist_offers_a_way_out(): void
+    {
+        $this->get('/events/999999')->assertNotFound()->assertSee('Go to Home')->assertSee(route('home'), false)->assertSee('Go back');
+    }
+
+    public function test_the_chosen_tab_is_remembered_when_coming_back(): void
+    {
+        Livewire::test(Sermons::class)->call('showTab', 'series');
+        Livewire::test(Sermons::class)->assertSet('tab', 'series');
+
+        Livewire::test(Library::class)->call('showTab', 'books');
+        Livewire::test(Library::class)->assertSet('tab', 'books');
     }
 }

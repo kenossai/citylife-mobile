@@ -203,7 +203,7 @@ class ReleaseReadinessTest extends TestCase
         Http::assertSentCount(2);
     }
 
-    public function test_the_home_screen_needs_only_one_website_call_for_events_and_series(): void
+    public function test_the_home_screen_takes_its_events_from_the_single_home_call(): void
     {
         $this->website();
         Http::fake([
@@ -216,7 +216,7 @@ class ReleaseReadinessTest extends TestCase
             'site.test/*' => Http::response(['data' => []]),
         ]);
 
-        Livewire::test(Home::class)->assertSee('Youth Night')->assertSee('Faith Journey')->assertSee('6 messages');
+        Livewire::test(Home::class)->assertSee('Youth Night');
 
         Http::assertNotSent(fn ($request) => str_ends_with($request->url(), '/api/v1/events') || str_ends_with($request->url(), '/api/v1/series'));
     }

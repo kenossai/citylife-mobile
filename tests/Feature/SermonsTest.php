@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class SermonsTest extends TestCase
 {
-    public function test_recent_tab_lists_newest_sermon_first(): void
+    public function test_all_tab_is_first_and_lists_newest_sermon_first(): void
     {
         $this->get(route('sermons'))
             ->assertOk()
@@ -43,7 +43,7 @@ class SermonsTest extends TestCase
     {
         Livewire::test(Sermons::class)
             ->call('showTab', 'unknown')
-            ->assertSet('tab', 'recent');
+            ->assertSet('tab', 'all');
     }
 
     public function test_series_tab_links_to_series_detail(): void
@@ -89,5 +89,35 @@ class SermonsTest extends TestCase
     {
         $this->get(route('sermons.series', 'faith-journey'))
             ->assertSee(route('sermons.play', ['faith-journey', 1]));
+    }
+
+    public function test_rev_jim_tab_shows_only_his_sermons_whether_named_in_the_title_or_as_speaker(): void
+    {
+        $sermon = fn (int $id, string $title, string $pastor) => ['id' => $id, 'title' => $title, 'pastor' => $pastor, 'date' => '2026-11-0'.$id, 'series' => '', 'minutes' => 40, 'views' => 0, 'color' => '#000'];
+
+        Livewire::test(Sermons::class)
+            ->set('sermons', [
+                $sermon(1, 'Rev.Dr.Jim Master: Spiritual Gifts', 'City Life Church'),
+                $sermon(2, 'The Suffering Servant', 'Rev. Dr. Jim Master'),
+                $sermon(3, 'Pastor Anthony | Proverbs', 'City Life Church'),
+                $sermon(4, 'Jimmy and the Masterplan', 'City Life Church'),
+            ])
+            ->call('showTab', 'jim')
+            ->assertSee('Spiritual Gifts')
+            ->assertSee('The Suffering Servant')
+            ->assertDontSee('Proverbs')
+            ->assertDontSee('Masterplan');
+    }
+
+    public function test_recent_tab_keeps_only_the_ten_latest_while_all_shows_everything(): void
+    {
+        $sermons = array_map(fn (int $day) => ['id' => $day, 'title' => sprintf('Message %02d', $day), 'pastor' => 'Pastor', 'date' => sprintf('2026-11-%02d', $day), 'series' => '', 'minutes' => 40, 'views' => 0, 'color' => '#000'], range(1, 12));
+
+        Livewire::test(Sermons::class)
+            ->set('sermons', $sermons)
+            ->assertSee('Message 01')
+            ->call('showTab', 'recent')
+            ->assertSee('Message 03')
+            ->assertDontSee('Message 02');
     }
 }

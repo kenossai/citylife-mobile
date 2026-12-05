@@ -6,7 +6,6 @@ use App\Support\ContentApi;
 use App\Support\EventData;
 use App\Support\MemberSession;
 use App\Support\NotificationData;
-use App\Support\SeriesData;
 use App\Support\SermonMedia;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -28,23 +27,20 @@ class Home extends Component
 
     public int $notifications = 0;
 
-    public array $events = [];
+    public int $sermonCount = 0;
 
-    /** @var array<int, array{name: string, slug: string, description: string, color: string, messages: array<int, array{title: string, pastor: string, minutes: int}>}> */
-    public array $series = [];
+    /** @var array<int, array{id: int, title: string, image: ?string, video_url: ?string}> */
+    public array $latestSermons = [];
+
+    /** @var array{title: string, days: int, next: int, started: bool}|null */
+    public ?array $plan = null;
+
+    public array $events = [];
 
     /** @var array{text: string, reference: string} */
     public array $verse = [
         'text' => 'For where two or three gather in my name, there am I with them.',
         'reference' => 'Matthew 18:20',
-    ];
-
-    /** @var array<int, array{label: string, route: string, icon: string}> */
-    public array $shortcuts = [
-        ['label' => 'Prayer', 'route' => 'prayer-requests', 'icon' => 'M12 21s-7-4.6-7-10.5A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7 2.5C19 16.4 12 21 12 21z'],
-        ['label' => 'Groups', 'route' => 'small-groups', 'icon' => 'M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM21 20v-2a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8'],
-        ['label' => 'Library', 'route' => 'library', 'icon' => 'M4 4v16M9 4v16M14 6l4 14M14 6l3-1 3 1'],
-        ['label' => 'Courses', 'route' => 'course', 'icon' => 'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5'],
     ];
 
     public function mount(): void
@@ -76,12 +72,62 @@ class Home extends Component
 
         if (ContentApi::isConfigured()) {
             $this->events = array_map(EventData::fromApi(...), array_slice($home['events'] ?? [], 0, 2));
-            $this->series = array_map(SeriesData::summaryFromApi(...), $home['series'] ?? []);
         } else {
             $this->events = array_slice(array_values(EventData::all()), 0, 2);
-            $this->series = array_values(SeriesData::all());
         }
         $this->notifications = NotificationData::unreadCount(session('citylife.read_notifications', []));
+        $this->loadSermons();
+        $this->loadReadingPlan();
+    }
+
+    /**
+     * Open a random sermon, the same way tapping it in a list would.
+     */
+    public function playSomething(): void
+    {
+        $playable = array_values(array_filter(ContentApi::get('sermons') ?? [], fn (array $sermon) => filled($sermon['video_url'] ?? null)));
+
+        if ($playable === []) {
+            return;
+        }
+
+        $pick = $playable[array_rand($playable)];
+        $target = SermonMedia::watchTarget($pick['id'], $pick['video_url']);
+
+        $this->redirect($target['url'], navigate: ! $target['native']);
+    }
+
+    private function loadSermons(): void
+    {
+        $sermons = ContentApi::get('sermons') ?? [];
+
+        $this->sermonCount = count($sermons);
+        $this->latestSermons = array_map(fn (array $sermon): array => [
+            'id' => $sermon['id'],
+            'title' => $sermon['title'],
+            'image' => $sermon['thumbnail_url'] ?? null,
+            'video_url' => $sermon['video_url'] ?? null,
+        ], array_slice($sermons, 0, 6));
+    }
+
+    private function loadReadingPlan(): void
+    {
+        $plan = ContentApi::get('reading-plan');
+
+        if (blank($plan['days'] ?? null)) {
+            return;
+        }
+
+        $days = array_column($plan['days'], 'day');
+        $completed = array_intersect(session("citylife.reading_progress.{$plan['id']}", []), $days);
+        $remaining = array_values(array_diff($days, $completed));
+
+        $this->plan = [
+            'title' => $plan['title'],
+            'days' => count($days),
+            'next' => $remaining[0] ?? $days[0],
+            'started' => $completed !== [],
+        ];
     }
 
     public function greeting(): string

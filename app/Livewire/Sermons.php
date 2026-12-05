@@ -6,12 +6,19 @@ use App\Support\ContentApi;
 use App\Support\SeriesData;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Session;
 use Livewire\Component;
 
 #[Layout('components.layouts.main')]
 class Sermons extends Component
 {
-    public string $tab = 'recent';
+    public const TABS = ['all' => 'All', 'recent' => 'Recent', 'jim' => 'Rev Jim', 'series' => 'Series', 'popular' => 'Popular'];
+
+    private const RECENT_LIMIT = 10;
+
+    /** Remembered, so going back from a series or book returns to the tab it was opened from. */
+    #[Session]
+    public string $tab = 'all';
 
     public string $search = '';
 
@@ -49,7 +56,7 @@ class Sermons extends Component
 
     public function showTab(string $tab): void
     {
-        if (in_array($tab, ['recent', 'series', 'popular'], true)) {
+        if (array_key_exists($tab, self::TABS)) {
             $this->tab = $tab;
         }
     }
@@ -63,10 +70,24 @@ class Sermons extends Component
         $sermons = array_filter($this->sermons, fn (array $sermon) => $term === ''
             || str_contains(mb_strtolower($sermon['title'].' '.$sermon['pastor'].' '.$sermon['series']), $term));
 
+        $newestFirst = collect($sermons)->sortByDesc('date');
+
         return match ($this->tab) {
             'popular' => collect($sermons)->sortByDesc('views')->values()->all(),
-            default => collect($sermons)->sortByDesc('date')->values()->all(),
+            'recent' => $newestFirst->take(self::RECENT_LIMIT)->values()->all(),
+            'jim' => $newestFirst->filter(self::isByRevJim(...))->values()->all(),
+            default => $newestFirst->values()->all(),
         };
+    }
+
+    /**
+     * Sermons imported from YouTube carry the preacher's name in the title rather than as the speaker, so both are checked.
+     *
+     * @param  array<string, mixed>  $sermon
+     */
+    private static function isByRevJim(array $sermon): bool
+    {
+        return preg_match('/\bjim\s+master\b/i', $sermon['title'].' | '.$sermon['pastor']) === 1;
     }
 
     /** @return array<int, array{name: string, slug: string, description: string, color: string, messages: array<int, array<string, mixed>>}> */
