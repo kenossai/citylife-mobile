@@ -1,13 +1,5 @@
 <div class="prayer-page">
-    <header class="prayer-head">
-        <div class="prayer-head-row">
-            <a href="{{ route('home') }}" wire:navigate data-app-back class="prayer-back" aria-label="Back">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
-            </a>
-            <h1>Prayer Requests</h1>
-        </div>
-        <p>Share your prayer needs and pray for others</p>
-    </header>
+    <x-app-header :back="route('home')" title="Prayer Requests" subtitle="Share your prayer needs and pray for others" />
 
     <div class="prayer-body">
         <div class="prayer-tabs" role="tablist">
@@ -44,7 +36,7 @@
                     </label>
 
                     @if (! $signedIn)
-                        <small><a href="{{ route('login') }}" wire:navigate>Sign in</a> to keep track of your requests on any device.</small>
+                        <small><a href="{{ route('login') }}" wire:navigate.hover>Sign in</a> to keep track of your requests on any device.</small>
                     @endif
 
                     @if ($error)<p class="prayer-error" role="alert">{{ $error }}</p>@endif

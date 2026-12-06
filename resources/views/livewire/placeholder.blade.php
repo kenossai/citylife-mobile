@@ -1,13 +1,5 @@
 <div class="feature-page">
-    <header class="feature-header">
-        <a href="{{ route('home') }}" wire:navigate data-app-back class="feature-back" aria-label="Back">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </a>
-        <div>
-            <span class="feature-kicker">CITY LIFE</span>
-            <h1>{{ $title }}</h1>
-        </div>
-    </header>
+    <x-app-header :back="route('home')" :title="$title" />
 
     @if ($page === 'notifications')
         @php($unreadCount = count(array_filter($notifications, fn ($notification) => ! $notification['read'])))
@@ -79,7 +71,7 @@
             @endforeach
         </section>
         <p class="feature-footnote">Email updates are saved to your church account. Push and reminder settings are saved on this device and take effect when push notifications launch.</p>
-        <a href="{{ route('help-support') }}" wire:navigate class="feature-link-row">
+        <a href="{{ route('help-support') }}" wire:navigate.hover class="feature-link-row">
             <span><b>Need help?</b><small>Get answers or contact the church.</small></span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </a>

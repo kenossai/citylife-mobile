@@ -15,7 +15,7 @@
                 <span>{{ $label }}</span>
             </a>
         @else
-            <a href="{{ route($route) }}" wire:navigate @click="more = false" @class(['active' => request()->routeIs($route.'*')]) :class="{ active: !more && {{ request()->routeIs($route.'*') ? 'true' : 'false' }} }">
+            <a href="{{ route($route) }}" wire:navigate.hover @click="more = false" @class(['active' => request()->routeIs($route.'*')]) :class="{ active: !more && {{ request()->routeIs($route.'*') ? 'true' : 'false' }} }">
                 <svg viewBox="0 0 24 24">{!! $icon !!}</svg>
                 <span>{{ $label }}</span>
             </a>

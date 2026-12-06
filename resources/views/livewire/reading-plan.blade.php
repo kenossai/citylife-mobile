@@ -1,13 +1,5 @@
 <div class="feature-page">
-    <header class="feature-header">
-        <a href="{{ route('home') }}" wire:navigate data-app-back class="feature-back" aria-label="Back">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </a>
-        <div>
-            <span class="feature-kicker">CITY LIFE</span>
-            <h1>Bible Reading Plan</h1>
-        </div>
-    </header>
+    <x-app-header :back="route('home')" title="Bible Reading Plan" />
 
     @if ($plan)
         @php($total = count($plan['days']))
@@ -35,7 +27,7 @@
                     <article class="feature-row reading-row" wire:key="reading-{{ $reading['day'] }}">
                         <span @class(['reading-day', 'is-complete' => $done])>{{ $done ? '✓' : str_pad((string) $reading['day'], 2, '0', STR_PAD_LEFT) }}</span>
                         @if ($usesWebsite)
-                            <a class="feature-row-copy reading-link" href="{{ route('bible-reading-plan.day', $reading['day']) }}" wire:navigate>
+                            <a class="feature-row-copy reading-link" href="{{ route('bible-reading-plan.day', $reading['day']) }}" wire:navigate.hover>
                                 <small>DAY {{ $reading['day'] }}</small>
                                 <h3>{{ $reading['title'] }}</h3>
                                 <p>{{ $reading['reference'] }}</p>

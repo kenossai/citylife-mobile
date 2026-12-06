@@ -2,15 +2,7 @@
     <link rel="stylesheet" href="https://cdn.youversion.com/platform/1/bible.css">
     <link rel="stylesheet" href="{{ $fontsUrl }}">
 
-    <header class="feature-header">
-        <a href="{{ route('bible.book', $info['id']) }}" wire:navigate data-app-back class="feature-back" aria-label="Back">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </a>
-        <div>
-            <span class="feature-kicker">{{ collect($versions)->firstWhere('id', $versionId)['abbreviation'] ?? 'BIBLE' }}</span>
-            <h1>{{ $info['title'] }} {{ $chapterNumber }}</h1>
-        </div>
-    </header>
+    <x-app-header :back="route('bible.book', $info['id'])" :kicker="collect($versions)->firstWhere('id', $versionId)['abbreviation'] ?? 'BIBLE'" :title="$info['title'].' '.$chapterNumber" />
 
     <section class="feature-section">
         <div class="bible-tools">
@@ -36,12 +28,12 @@
 
             <nav class="course-nav" aria-label="Chapter navigation">
                 @if ($passage['previous'])
-                    <a href="{{ route('bible.read', [$passage['previous']['book'], $passage['previous']['chapter']]) }}" wire:navigate>← Previous</a>
+                    <a href="{{ route('bible.read', [$passage['previous']['book'], $passage['previous']['chapter']]) }}" wire:navigate.hover>← Previous</a>
                 @else
                     <span></span>
                 @endif
                 @if ($passage['next'])
-                    <a href="{{ route('bible.read', [$passage['next']['book'], $passage['next']['chapter']]) }}" wire:navigate>Next →</a>
+                    <a href="{{ route('bible.read', [$passage['next']['book'], $passage['next']['chapter']]) }}" wire:navigate.hover>Next →</a>
                 @endif
             </nav>
         @else

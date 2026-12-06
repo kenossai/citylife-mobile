@@ -26,6 +26,7 @@ use App\Livewire\Sermons;
 use App\Livewire\SermonView;
 use App\Livewire\SmallGroups;
 use App\Livewire\Splash;
+use App\Support\ContentApi;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
@@ -70,3 +71,10 @@ foreach (['location', 'call-us', 'email-us', 'help-support', 'share-app'] as $pa
 
 // Where a native screen sends the web view when it closes: one step back, to the page the person came from.
 Route::view('/app/return', 'app-return')->name('app.return');
+
+// Called by the page once it is showing, to replace any older saved content it was given.
+Route::get('/app/revalidate', function () {
+    ContentApi::revalidate();
+
+    return response()->noContent();
+})->name('app.revalidate');

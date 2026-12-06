@@ -1,11 +1,5 @@
 <div class="login-page">
-    <header class="login-head">
-        <a href="{{ route('home') }}" wire:navigate data-app-back class="prayer-back" aria-label="Back">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
-        </a>
-        <h1>Sign in</h1>
-        <p>Use your City Life member account</p>
-    </header>
+    <x-app-header :back="route('home')" title="Sign in" subtitle="Use your City Life member account" />
 
     <form class="card login-card" wire:submit="signIn">
         @if ($error)<p class="prayer-error" role="alert">{{ $error }}</p>@endif

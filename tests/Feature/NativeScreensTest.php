@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\Home;
+use App\Livewire\SeriesDetail;
 use App\Livewire\Sermons;
 use App\NativeComponents\NativeEventDetail;
 use App\NativeComponents\NativeEvents;
@@ -324,6 +325,19 @@ class NativeScreensTest extends TestCase
         ]]), 'site.test/*' => Http::response(['data' => []])]);
 
         $this->get(route('sermons.play', ['faith', 1]))->assertOk()->assertSee('href="/native/sermon/21"', false)->assertDontSee('<iframe', false);
+    }
+
+    public function test_on_the_phone_a_series_message_opens_the_same_player_as_other_sermons(): void
+    {
+        FakeBridge::enable()->respondTo('Device.GetInfo', ['info' => json_encode(['platform' => 'ios'])]);
+        Http::fake(['site.test/api/v1/series/faith' => Http::response(['data' => [
+            'slug' => 'faith', 'title' => 'Faith', 'description' => null, 'color' => '#374151',
+            'sermons' => [['id' => 21, 'title' => 'Walking in Faith', 'speaker' => 'P', 'duration' => '45:00', 'preached_at' => '2026-10-04', 'video_url' => 'https://youtu.be/dQw4w9WgXcQ']],
+        ]]), 'site.test/*' => Http::response(['data' => []])]);
+
+        Livewire::test(SeriesDetail::class, ['slug' => 'faith'])
+            ->assertSeeHtml('href="/native/sermon/21"')
+            ->assertDontSeeHtml(route('sermons.play', ['faith', 1]));
     }
 
     /** @return array<string, mixed> */

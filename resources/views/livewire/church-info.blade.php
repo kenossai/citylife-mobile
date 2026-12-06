@@ -1,13 +1,5 @@
 <div class="feature-page">
-    <header class="feature-header">
-        <a href="{{ route('home') }}" wire:navigate data-app-back class="feature-back" aria-label="Back">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </a>
-        <div>
-            <span class="feature-kicker">CITY LIFE</span>
-            <h1>{{ $title }}</h1>
-        </div>
-    </header>
+    <x-app-header :back="route('home')" :title="$title" />
 
     @if ($page === 'location')
         <section class="feature-hero location-hero">
@@ -60,7 +52,7 @@
                 Call {{ $church['phone'] }}
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
             </a>
-            <a class="feature-secondary" href="{{ route('email-us') }}" wire:navigate>Send a message instead</a>
+            <a class="feature-secondary" href="{{ route('email-us') }}" wire:navigate.hover>Send a message instead</a>
         </section>
     @elseif ($page === 'email-us')
         <section class="feature-intro">
@@ -121,7 +113,7 @@
                 @endforeach
             </div>
         </section>
-        <a href="{{ route('email-us') }}" wire:navigate class="feature-contact-link">
+        <a href="{{ route('email-us') }}" wire:navigate.hover class="feature-contact-link">
             <span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg></span>
             <span><b>Still need help?</b><small>Get in touch with our team.</small></span>
             <svg class="feature-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>

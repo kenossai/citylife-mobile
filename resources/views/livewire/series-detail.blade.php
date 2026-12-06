@@ -1,8 +1,6 @@
 <div>
     <header class="series-hero" style="{{ ($series['image'] ?? null) ? "background: linear-gradient(to top, rgba(0,0,0,.7), rgba(0,0,0,.2)), url('{$series['image']}') center / cover no-repeat, {$series['color']}" : "background: linear-gradient(160deg, {$series['color']}, #000)" }}">
-        <a href="{{ route('sermons') }}" wire:navigate data-app-back class="series-back" aria-label="Back">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-        </a>
+        <x-back-button :href="route('sermons')" class="on-image" />
         <div>
             <h1>{{ $series['name'] }}</h1>
             <p>{{ count($series['messages']) }} {{ Str::plural('sermon', count($series['messages'])) }}</p>
@@ -27,7 +25,10 @@
 
         <h2>Messages</h2>
         @foreach ($series['messages'] as $message)
-            <a href="{{ route('sermons.play', [$series['slug'], $loop->iteration]) }}" wire:navigate class="card series-message" wire:key="message-{{ $loop->iteration }}">
+            {{-- On the phone a YouTube message opens the same in-app player as the rest of the sermons. --}}
+            @php($watch = ($message['id'] ?? null) ? \App\Support\SermonMedia::watchTarget($message['id'], $message['video_url'] ?? null) : null)
+            @php($native = $watch['native'] ?? false)
+            <a href="{{ $native ? $watch['url'] : route('sermons.play', [$series['slug'], $loop->iteration]) }}" @unless ($native) wire:navigate.hover @endunless class="card series-message" wire:key="message-{{ $loop->iteration }}">
                 <span class="series-num">{{ $loop->iteration }}</span>
                 <div>
                     <h3>{{ $message['title'] }}</h3>

@@ -1,13 +1,5 @@
 <div class="feature-page">
-    <header class="feature-header">
-        <a href="{{ route('home') }}" wire:navigate data-app-back class="feature-back" aria-label="Back">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </a>
-        <div>
-            <span class="feature-kicker">CITY LIFE</span>
-            <h1>Small Groups</h1>
-        </div>
-    </header>
+    <x-app-header :back="route('home')" title="Small Groups" />
 
     <section class="feature-hero group-hero">
         <span class="feature-eyebrow">LIFE IS BETTER TOGETHER</span>

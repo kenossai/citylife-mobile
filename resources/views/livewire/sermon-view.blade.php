@@ -1,13 +1,11 @@
 <div class="player">
     <header class="player-hero" data-media style="{{ ($sermon['thumbnail_url'] ?? null) ? "background: linear-gradient(to bottom, rgba(0,0,0,.3), rgba(0,0,0,.6)), url('{$sermon['thumbnail_url']}') center / cover no-repeat, #292929" : ('background: linear-gradient(160deg, '.($sermon['series']['color'] ?? '#292929').', #000)') }}">
-        <a href="{{ route('sermons') }}" wire:navigate data-app-back class="series-back" aria-label="Back">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-        </a>
+        <x-back-button :href="route('sermons')" class="on-image" />
     </header>
 
     <div class="player-body">
         @if ($sermon['series'] ?? null)
-            <a href="{{ route('sermons.series', $sermon['series']['slug']) }}" wire:navigate class="series-pill blue">{{ $sermon['series']['title'] }}</a>
+            <a href="{{ route('sermons.series', $sermon['series']['slug']) }}" wire:navigate.hover class="series-pill blue">{{ $sermon['series']['title'] }}</a>
         @endif
         <h1>{{ $sermon['title'] }}</h1>
         <p class="player-pastor">

@@ -1,8 +1,6 @@
 <div class="player" x-data="player({{ $message['minutes'] * 60 }})" x-init="init()">
     <header class="player-hero" @if ($media) data-media @endif style="background: linear-gradient(160deg, {{ $series['color'] }}, #000)">
-        <a href="{{ route('sermons.series', $series['slug']) }}" wire:navigate data-app-back class="series-back" aria-label="Back">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-        </a>
+        <x-back-button :href="route('sermons.series', $series['slug'])" class="on-image" />
         @unless ($media)
             <button type="button" class="player-big" @click="toggle()" :aria-label="playing ? 'Pause' : 'Play'">
                 <svg x-show="!playing" width="34" height="34" viewBox="0 0 24 24" fill="#4f46e5"><path d="M7 4l13 8-13 8z"/></svg>
@@ -41,7 +39,7 @@
 
         <div class="player-controls">
             @if ($previous)
-                <a href="{{ route('sermons.play', [$series['slug'], $previous]) }}" wire:navigate aria-label="Previous message"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></a>
+                <a href="{{ route('sermons.play', [$series['slug'], $previous]) }}" wire:navigate.hover aria-label="Previous message"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></a>
             @else
                 <span class="off"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></span>
             @endif
@@ -58,7 +56,7 @@
             </button>
             @endunless
             @if ($next)
-                <a href="{{ route('sermons.play', [$series['slug'], $next]) }}" wire:navigate aria-label="Next message"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></a>
+                <a href="{{ route('sermons.play', [$series['slug'], $next]) }}" wire:navigate.hover aria-label="Next message"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></a>
             @else
                 <span class="off"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></span>
             @endif
@@ -66,7 +64,7 @@
 
         <h2>More in this series</h2>
         @foreach ($series['messages'] as $item)
-            <a href="{{ route('sermons.play', [$series['slug'], $loop->iteration]) }}" wire:navigate @class(['card', 'series-message', 'current' => $loop->iteration === $number]) wire:key="up-{{ $loop->iteration }}">
+            <a href="{{ route('sermons.play', [$series['slug'], $loop->iteration]) }}" wire:navigate.hover @class(['card', 'series-message', 'current' => $loop->iteration === $number]) wire:key="up-{{ $loop->iteration }}">
                 <span class="series-num">{{ $loop->iteration }}</span>
                 <div>
                     <h3>{{ $item['title'] }}</h3>

@@ -1,13 +1,5 @@
 <div class="feature-page">
-    <header class="feature-header">
-        <a href="{{ route('home') }}" wire:navigate data-app-back class="feature-back" aria-label="Back">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </a>
-        <div>
-            <span class="feature-kicker">CITY LIFE</span>
-            <h1>Courses</h1>
-        </div>
-    </header>
+    <x-app-header :back="route('home')" title="Courses" />
 
     <div class="prayer-tabs course-tabs" role="tablist">
         @if ($signedIn)
@@ -25,7 +17,7 @@
         @elseif ($tab === 'mine')
             <div class="feature-list">
                 @forelse ($mine as $enrollment)
-                    <a href="{{ route('course.show', $enrollment['course']['slug']) }}" wire:navigate class="feature-row course-row" wire:key="mine-{{ $enrollment['id'] }}">
+                    <a href="{{ route('course.show', $enrollment['course']['slug']) }}" wire:navigate.hover class="feature-row course-row" wire:key="mine-{{ $enrollment['id'] }}">
                         <div class="feature-row-copy">
                             <h3>{{ $enrollment['course']['title'] }}</h3>
                             @if ($enrollment['status'] === 'pending')
@@ -44,7 +36,7 @@
         @elseif ($tab === 'certificates')
             <div class="feature-list">
                 @forelse ($certificates as $certificate)
-                    <a href="{{ route('course.certificate', $certificate['enrollment_id']) }}" wire:navigate class="feature-row course-row" wire:key="certificate-{{ $certificate['enrollment_id'] }}">
+                    <a href="{{ route('course.certificate', $certificate['enrollment_id']) }}" wire:navigate.hover class="feature-row course-row" wire:key="certificate-{{ $certificate['enrollment_id'] }}">
                         <div class="feature-row-copy">
                             <h3>{{ $certificate['course_title'] }}</h3>
                             <p>{{ $certificate['grade'] ? $certificate['grade'].' · ' : '' }}Completed {{ date('j F Y', strtotime($certificate['issued_at'])) }}</p>
@@ -59,7 +51,7 @@
         @else
             <div class="feature-list">
                 @forelse ($catalogue as $course)
-                    <a href="{{ route('course.show', $course['slug']) }}" wire:navigate class="feature-row course-row" wire:key="course-{{ $course['slug'] }}">
+                    <a href="{{ route('course.show', $course['slug']) }}" wire:navigate.hover class="feature-row course-row" wire:key="course-{{ $course['slug'] }}">
                         <div class="feature-row-copy">
                             @if ($course['category'])<span class="course-pill">{{ $course['category'] }}</span>@endif
                             <h3>{{ $course['title'] }}</h3>
@@ -79,7 +71,7 @@
         @endif
 
         @unless ($signedIn)
-            <p class="feature-footnote"><a href="{{ route('login') }}" wire:navigate>Sign in</a> to see your courses and progress.</p>
+            <p class="feature-footnote"><a href="{{ route('login') }}" wire:navigate.hover>Sign in</a> to see your courses and progress.</p>
         @endunless
     </section>
 </div>

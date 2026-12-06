@@ -72,16 +72,20 @@ class ThemeTest extends TestCase
         $this->assertNull(session('citylife.theme'));
     }
 
-    public function test_the_dark_styles_are_part_of_every_page(): void
+    public function test_every_page_links_the_one_stylesheet_instead_of_carrying_the_styles(): void
     {
-        $this->get(route('give'))->assertSee('html[data-resolved="dark"] .card', false)->assertSee('color-scheme" content="light dark"', false);
+        $this->get(route('give'))
+            ->assertSee('css/app-screens.css?v=', false)
+            ->assertSee('color-scheme" content="light dark"', false)
+            ->assertDontSee('<style>', false);
     }
 
     public function test_every_dark_rule_stays_inside_the_dark_scope_so_light_mode_is_untouched(): void
     {
-        $css = file_get_contents(resource_path('views/components/layouts/dark-theme.blade.php'));
-        $css = preg_replace('~\{\{--.*?--\}\}~s', '', $css);
-        preg_match_all('~(?:^|\})\s*([^{}@]+)\{~m', $css, $selectors);
+        $css = file_get_contents(public_path('css/app-screens.css'));
+        $dark = substr($css, strpos($css, '/* ---------- Dark theme'));
+        $dark = preg_replace('~/\*.*?\*/~s', '', $dark);
+        preg_match_all('~(?:^|\})\s*([^{}@]+)\{~m', $dark, $selectors);
 
         $this->assertNotEmpty($selectors[1]);
 
@@ -89,6 +93,18 @@ class ThemeTest extends TestCase
             foreach (explode(',', $group) as $selector) {
                 $this->assertStringStartsWith('html[data-resolved="dark"]', trim($selector), "Unscoped dark rule: {$selector}");
             }
+        }
+    }
+
+    public function test_pictures_in_the_stylesheet_are_addressed_relative_to_it_and_exist(): void
+    {
+        preg_match_all('~url\([\'"]?(?!https?:|data:)([^\'")]+)~', file_get_contents(public_path('css/app-screens.css')), $paths);
+
+        $this->assertNotEmpty($paths[1]);
+
+        foreach ($paths[1] as $path) {
+            $this->assertStringStartsWith('../', $path, 'On the phone a path from the root does not reach public/.');
+            $this->assertFileExists(public_path('css/'.$path));
         }
     }
 

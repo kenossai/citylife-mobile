@@ -19,13 +19,20 @@ class ContentApi
 
     private const CONNECT_TIMEOUT_SECONDS = 2;
 
+    private const PENDING_KEY = 'citylife-api:pending';
+
+    /** A saved copy older than this is not shown without asking the website first. */
+    private const STALE_SECONDS = 86400;
+
     public static function isConfigured(): bool
     {
         return filled(config('services.citylife.url'));
     }
 
     /**
-     * Fetch a v1 endpoint, serving a recent cached copy when available and the last good copy when the website is unreachable.
+     * Fetch a v1 endpoint without making the screen wait when it can be helped. A recent copy is returned as it is. An older one
+     * is returned straight away too, and noted so that {@see revalidate()} can replace it once the screen is showing. The website
+     * is waited for only when there is nothing usable: the first visit, after a pull-to-refresh or a change made here, or a day on.
      *
      * @return array<int|string, mixed>|null
      */
@@ -35,42 +42,87 @@ class ContentApi
             return null;
         }
 
-        $key = 'citylife-api:'.$path;
-
         if (is_array($fresh = Cache::get(self::freshKey($path)))) {
             return $fresh;
         }
 
-        if (! self::isDown()) {
-            try {
-                $response = Http::connectTimeout(self::CONNECT_TIMEOUT_SECONDS)
-                    ->timeout(5)
-                    ->acceptJson()
-                    ->get(rtrim(config('services.citylife.url'), '/').'/api/v1/'.ltrim($path, '/'));
+        $key = 'citylife-api:'.$path;
+        $last = Cache::get($key.':last');
+        $saved = Cache::get($key.':saved');
 
-                if ($response->successful() && is_array($data = $response->json('data'))) {
-                    Cache::put(self::freshKey($path), $data, $freshSeconds);
-                    Cache::forever($key.':last', $data);
+        if (is_array($last) && ($saved['version'] ?? null) === self::version() && now()->timestamp - $saved['at'] < self::STALE_SECONDS) {
+            self::markPending($path, $freshSeconds);
 
-                    return $data;
-                }
-
-                if ($response->serverError()) {
-                    self::markDown();
-                }
-            } catch (Throwable) {
-                self::markDown();
-            }
+            return $last;
         }
 
-        $last = Cache::get($key.':last');
-
-        return is_array($last) ? $last : null;
+        return self::fetch($path, $freshSeconds) ?? (is_array($last) ? $last : null);
     }
 
+    public static function hasPending(): bool
+    {
+        return Cache::get(self::PENDING_KEY, []) !== [];
+    }
+
+    /**
+     * Replace the older copies that were shown while the person was not kept waiting.
+     */
+    public static function revalidate(): void
+    {
+        foreach (Cache::pull(self::PENDING_KEY, []) as $path => $freshSeconds) {
+            self::fetch($path, $freshSeconds);
+        }
+    }
+
+    /**
+     * Ask the website now and keep what it answers. Null when it could not be asked or gave nothing usable.
+     *
+     * @return array<int|string, mixed>|null
+     */
+    private static function fetch(string $path, int $freshSeconds): ?array
+    {
+        if (self::isDown()) {
+            return null;
+        }
+
+        try {
+            $response = Http::connectTimeout(self::CONNECT_TIMEOUT_SECONDS)
+                ->timeout(5)
+                ->acceptJson()
+                ->get(rtrim(config('services.citylife.url'), '/').'/api/v1/'.ltrim($path, '/'));
+
+            if ($response->successful() && is_array($data = $response->json('data'))) {
+                $key = 'citylife-api:'.$path;
+
+                Cache::put(self::freshKey($path), $data, $freshSeconds);
+                Cache::forever($key.':last', $data);
+                Cache::forever($key.':saved', ['version' => self::version(), 'at' => now()->timestamp]);
+
+                return $data;
+            }
+
+            if ($response->serverError()) {
+                self::markDown();
+            }
+        } catch (Throwable) {
+            self::markDown();
+        }
+
+        return null;
+    }
+
+    private static function markPending(string $path, int $freshSeconds): void
+    {
+        Cache::forever(self::PENDING_KEY, [...Cache::get(self::PENDING_KEY, []), $path => $freshSeconds]);
+    }
+
+    /**
+     * Something changed here, so the next read must ask the website. The last copy stays for when it cannot be reached.
+     */
     public static function forget(string $path): void
     {
         Cache::forget(self::freshKey($path));
+        Cache::forget('citylife-api:'.$path.':saved');
     }
 
     /**

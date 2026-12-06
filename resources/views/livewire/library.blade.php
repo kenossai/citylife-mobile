@@ -1,16 +1,6 @@
 <div>
     <div class="sermon-sticky">
-        <header class="sermon-head">
-            <div class="tab-title-row">
-                <a href="{{ route('home') }}" wire:navigate data-app-back class="tab-back" aria-label="Back">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M15 5l-7 7 7 7" />
-                    </svg>
-                </a>
-                <h1>Library</h1>
-            </div>
-        </header>
+        <x-app-header :back="route('home')" title="Library" />
 
         <div class="sermon-tabs" role="tablist">
             @foreach (['sermons' => 'Sermons', 'books' => 'Books', 'playlists' => 'Playlists', 'favourites' => 'Favourites'] as $key => $label)
@@ -54,7 +44,7 @@
             @endforelse
         @elseif ($tab === 'books')
             @forelse ($books as $book)
-                <a href="{{ route('library.book', $book['slug']) }}" wire:navigate class="card sermon-card"
+                <a href="{{ route('library.book', $book['slug']) }}" wire:navigate.hover class="card sermon-card book-card"
                     wire:key="book-{{ $book['slug'] }}">
                     <div class="sermon-thumb book-thumb"
                         style="{{ $book['cover_url'] ?? null ? "background: url('{$book['cover_url']}') center / cover no-repeat, #292929" : 'background: linear-gradient(135deg, #374151, #000)' }}">
@@ -74,7 +64,7 @@
             @endforelse
         @else
             @forelse ($playlists as $series)
-                <a href="{{ route('sermons.series', $series['slug']) }}" wire:navigate class="card series-card"
+                <a href="{{ route('sermons.series', $series['slug']) }}" wire:navigate.hover class="card series-card"
                     wire:key="playlist-{{ $series['slug'] }}">
                     <div class="series-thumb"
                         style="{{ $series['image'] ?? null ? "background: url('{$series['image']}') center / cover no-repeat, {$series['color']}" : "background: linear-gradient(135deg, {$series['color']}, #000)" }}">

@@ -1,13 +1,5 @@
 <div class="feature-page">
-    <header class="feature-header">
-        <a href="{{ route('course.show', $slug) }}" wire:navigate data-app-back class="feature-back" aria-label="Back">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </a>
-        <div>
-            <span class="feature-kicker">{{ $lesson ? 'LESSON '.$lesson['position'].' OF '.$lesson['total'] : 'LESSON' }}</span>
-            <h1>{{ $lesson['title'] ?? 'Lesson' }}</h1>
-        </div>
-    </header>
+    <x-app-header :back="route('course.show', $slug)" :kicker="$lesson ? 'LESSON '.$lesson['position'].' OF '.$lesson['total'] : 'LESSON'" :title="$lesson['title'] ?? 'Lesson'" />
 
     @if ($lockedUntil)
         <section class="feature-section">
@@ -68,10 +60,10 @@
 
             <nav class="course-nav" aria-label="Lesson navigation">
                 @if ($previous && ! $previous['locked'])
-                    <a href="{{ route('course.lesson', [$slug, $previous['slug']]) }}" wire:navigate>← {{ $previous['title'] }}</a>
+                    <a href="{{ route('course.lesson', [$slug, $previous['slug']]) }}" wire:navigate.hover>← {{ $previous['title'] }}</a>
                 @endif
                 @if ($next && ! $next['locked'])
-                    <a href="{{ route('course.lesson', [$slug, $next['slug']]) }}" wire:navigate>{{ $next['title'] }} →</a>
+                    <a href="{{ route('course.lesson', [$slug, $next['slug']]) }}" wire:navigate.hover>{{ $next['title'] }} →</a>
                 @elseif ($next)
                     <span>Next opens {{ date('l j F', strtotime($next['unlocks_on'])) }}</span>
                 @endif

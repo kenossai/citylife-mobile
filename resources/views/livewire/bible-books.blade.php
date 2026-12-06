@@ -1,21 +1,11 @@
 <div class="feature-page">
-    <header class="feature-header">
-        <a href="{{ route('home') }}" wire:navigate data-app-back class="feature-back" aria-label="Back">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m15 18-6-6 6-6" />
-            </svg>
-        </a>
-        <div>
-            <span class="feature-kicker">CITY LIFE</span>
-            <h1>Bible</h1>
-        </div>
-    </header>
+    <x-app-header :back="route('home')" title="Bible" />
 
     @if ($unavailable)
         <section class="feature-section">
             <p class="feature-footnote">The Bible isn't available right now. Please check your connection and try again
                 later.</p>
-            <a href="{{ route('bible-reading-plan') }}" wire:navigate class="feature-link-row">
+            <a href="{{ route('bible-reading-plan') }}" wire:navigate.hover class="feature-link-row">
                 <span><b>Reading plan</b><small>Follow a daily reading plan.</small></span>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m9 18 6-6-6-6" />
@@ -25,7 +15,7 @@
     @else
         <section class="feature-section">
             @if ($this->lastTitle)
-                <a href="{{ route('bible.read', [$last['book'], $last['chapter']]) }}" wire:navigate
+                <a href="{{ route('bible.read', [$last['book'], $last['chapter']]) }}" wire:navigate.hover
                     class="bible-continue">
                     <small>CONTINUE READING</small>
                     <b>{{ $this->lastTitle }}</b>
@@ -63,7 +53,7 @@
             <div class="" style="padding-top: 10px;"></div>
             <div class="feature-list">
                 @forelse ($this->visibleBooks as $book)
-                    <a href="{{ route('bible.book', $book['id']) }}" wire:navigate class="feature-row course-row"
+                    <a href="{{ route('bible.book', $book['id']) }}" wire:navigate.hover class="feature-row course-row"
                         wire:key="book-{{ $book['id'] }}">
                         <div class="feature-row-copy">
                             <h3>{{ $book['title'] }}</h3>
@@ -79,7 +69,7 @@
                 @endforelse
             </div>
 
-            <a href="{{ route('bible-reading-plan') }}" wire:navigate class="feature-link-row">
+            <a href="{{ route('bible-reading-plan') }}" wire:navigate.hover class="feature-link-row">
                 <span><b>Reading plan</b><small>Follow a daily reading plan.</small></span>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m9 18 6-6-6-6" />

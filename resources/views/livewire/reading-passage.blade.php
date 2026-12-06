@@ -1,13 +1,5 @@
 <div class="feature-page">
-    <header class="feature-header">
-        <a href="{{ route('bible-reading-plan') }}" wire:navigate data-app-back class="feature-back" aria-label="Back">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </a>
-        <div>
-            <span class="feature-kicker">DAY {{ $reading['day'] }} OF {{ count($plan['days']) }}</span>
-            <h1>{{ $reading['title'] }}</h1>
-        </div>
-    </header>
+    <x-app-header :back="route('bible-reading-plan')" :kicker="'DAY ' . ($reading['day']) . ' OF ' . (count($plan['days']))" :title="$reading['title']" />
 
     <section class="feature-section">
         <p class="reading-reference">{{ $reading['reference'] }}</p>
@@ -50,8 +42,8 @@
         </button>
 
         <nav class="course-nav" aria-label="Reading navigation">
-            @if ($previous)<a href="{{ route('bible-reading-plan.day', $previous) }}" wire:navigate>← Day {{ $previous }}</a>@else<span></span>@endif
-            @if ($next)<a href="{{ route('bible-reading-plan.day', $next) }}" wire:navigate>Day {{ $next }} →</a>@endif
+            @if ($previous)<a href="{{ route('bible-reading-plan.day', $previous) }}" wire:navigate.hover>← Day {{ $previous }}</a>@else<span></span>@endif
+            @if ($next)<a href="{{ route('bible-reading-plan.day', $next) }}" wire:navigate.hover>Day {{ $next }} →</a>@endif
         </nav>
     </section>
 </div>

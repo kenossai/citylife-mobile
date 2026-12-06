@@ -1,13 +1,5 @@
 <div class="feature-page">
-    <header class="feature-header">
-        <a href="{{ route('course') }}" wire:navigate data-app-back class="feature-back" aria-label="Back">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </a>
-        <div>
-            <span class="feature-kicker">CERTIFICATE</span>
-            <h1>{{ $certificate['course_title'] }}</h1>
-        </div>
-    </header>
+    <x-app-header :back="route('course')" kicker="CERTIFICATE" :title="$certificate['course_title']" />
 
     <section class="feature-section">
         <article class="card certificate-card">

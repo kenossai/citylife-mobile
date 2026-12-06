@@ -1,17 +1,11 @@
 <div>
     <div class="sermon-sticky">
-    <header class="sermon-head">
-        <div class="tab-title-row">
-            <a href="{{ route('home') }}" wire:navigate data-app-back class="tab-back" aria-label="Back">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-        </a>
-            <h1>Sermons</h1>
-        </div>
+    <x-app-header :back="route('home')" title="Sermons">
         <label class="sermon-search">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
             <input type="search" wire:model.live.debounce.300ms="search" placeholder="Search sermons..." aria-label="Search sermons">
         </label>
-    </header>
+    </x-app-header>
 
         <div class="sermon-tabs" role="tablist">
             @foreach (\App\Livewire\Sermons::TABS as $key => $label)
@@ -23,7 +17,7 @@
     <div class="sermon-body">
         @if ($tab === 'series')
             @forelse ($this->seriesList as $series)
-                <a href="{{ route('sermons.series', $series['slug']) }}" wire:navigate class="card series-card" wire:key="series-{{ $series['slug'] }}">
+                <a href="{{ route('sermons.series', $series['slug']) }}" wire:navigate.hover class="card series-card" wire:key="series-{{ $series['slug'] }}">
                     <div class="series-thumb" style="{{ ($series['image'] ?? null) ? "background: url('{$series['image']}') center / cover no-repeat, {$series['color']}" : "background: linear-gradient(135deg, {$series['color']}, #000)" }}"></div>
                     <div class="series-info">
                         <h3>{{ $series['name'] }}</h3>
@@ -42,7 +36,7 @@
             @endforelse
         @else
         @forelse ($this->results as $sermon)
-            <{{ $usesWebsite ? 'a' : 'article' }} @if ($usesWebsite) @php($watch = \App\Support\SermonMedia::watchTarget($sermon['id'], $sermon['video_url'] ?? null)) href="{{ $watch['url'] }}" @unless ($watch['native']) wire:navigate @endunless @endif class="card sermon-card" wire:key="sermon-{{ $tab }}-{{ $sermon['id'] }}">
+            <{{ $usesWebsite ? 'a' : 'article' }} @if ($usesWebsite) @php($watch = \App\Support\SermonMedia::watchTarget($sermon['id'], $sermon['video_url'] ?? null)) href="{{ $watch['url'] }}" @unless ($watch['native']) wire:navigate.hover @endunless @endif class="card sermon-card" wire:key="sermon-{{ $tab }}-{{ $sermon['id'] }}">
                 <div class="sermon-thumb" style="{{ ($sermon['image'] ?? null) ? "background: linear-gradient(to top, rgba(0,0,0,.45), rgba(0,0,0,.05)), url('{$sermon['image']}') center / cover no-repeat, {$sermon['color']}" : "background: linear-gradient(135deg, {$sermon['color']}, #000)" }}">
                     <span class="sermon-play"><svg width="18" height="18" viewBox="0 0 24 24" fill="#4f46e5"><path d="M7 4l13 8-13 8z"/></svg></span>
                     @if ($sermon['minutes'])<span class="sermon-time">{{ $sermon['minutes'] }} min</span>@endif

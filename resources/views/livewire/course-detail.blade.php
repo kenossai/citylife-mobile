@@ -1,13 +1,5 @@
 <div class="feature-page">
-    <header class="feature-header">
-        <a href="{{ route('course') }}" wire:navigate data-app-back class="feature-back" aria-label="Back">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </a>
-        <div>
-            <span class="feature-kicker">{{ $course['category'] ?: 'COURSE' }}</span>
-            <h1>{{ $course['title'] }}</h1>
-        </div>
-    </header>
+    <x-app-header :back="route('course')" :kicker="$course['category'] ?: 'COURSE'" :title="$course['title']" />
 
     @if ($notice)<p class="prayer-notice-banner course-banner" role="status">{{ $notice }}</p>@endif
 
@@ -62,7 +54,7 @@
                     @if ($lesson['group'] && ($loop->first || $lessons[$loop->index - 1]['group'] !== $lesson['group']))
                         <h3 class="course-group">{{ $lesson['group'] }}</h3>
                     @endif
-                    <a @if (! $lesson['locked']) href="{{ route('course.lesson', [$slug, $lesson['slug']]) }}" wire:navigate @endif @class(['feature-row', 'lesson-row', 'is-locked' => $lesson['locked']]) wire:key="lesson-{{ $lesson['slug'] }}" @if ($lesson['locked']) aria-disabled="true" @endif>
+                    <a @if (! $lesson['locked']) href="{{ route('course.lesson', [$slug, $lesson['slug']]) }}" wire:navigate.hover @endif @class(['feature-row', 'lesson-row', 'is-locked' => $lesson['locked']]) wire:key="lesson-{{ $lesson['slug'] }}" @if ($lesson['locked']) aria-disabled="true" @endif>
                         <span @class(['feature-icon', 'is-complete' => $lesson['completed']])>
                             @if ($lesson['completed'])
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
@@ -112,7 +104,7 @@
                         <input id="enrol-email" type="email" wire:model="email" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="you@example.com">
                         @error('email')<p class="prayer-error" role="alert">{{ $message }}</p>@enderror
 
-                        <small>We'll email you once your enrolment is approved, with a link to set your password. Already have an account? <a href="{{ route('login') }}" wire:navigate>Sign in</a> first.</small>
+                        <small>We'll email you once your enrolment is approved, with a link to set your password. Already have an account? <a href="{{ route('login') }}" wire:navigate.hover>Sign in</a> first.</small>
                     @else
                         <small>Your enrolment will be reviewed by our team. You'll get an email when it's approved.</small>
                     @endunless

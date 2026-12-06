@@ -1,5 +1,5 @@
 <div>
-    <a href="{{ route($signedIn ? 'profile' : 'login') }}" wire:navigate data-app-more-navigation @click="more = false" class="profile-head">
+    <a href="{{ route($signedIn ? 'profile' : 'login') }}" wire:navigate.hover data-app-more-navigation @click="more = false" class="profile-head">
         <div class="badge">{{ collect(explode(' ', $name))->map(fn ($n) => $n[0])->join('') }}</div>
         <div>
             <h1>{{ $name }}</h1>
@@ -12,7 +12,7 @@
         <h2 class="menu-title">{{ $title }}</h2>
         <nav class="card menu">
             @foreach ($items as [$label, $icon, $count, $route])
-                <a href="{{ route($route) }}" wire:navigate data-app-more-navigation @click="more = false">
+                <a href="{{ route($route) }}" wire:navigate.hover data-app-more-navigation @click="more = false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icon }}"/></svg>
                     <span>{{ $label }}</span>
                     @if ($count)<span class="count">{{ $count }}</span>@endif
@@ -28,7 +28,7 @@
             Sign Out
         </button>
     @else
-        <a href="{{ route('login') }}" wire:navigate data-app-more-navigation @click="more = false" class="signout">
+        <a href="{{ route('login') }}" wire:navigate.hover data-app-more-navigation @click="more = false" class="signout">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l-5-5 5-5M5 12h12"/></svg>
             Sign In
         </a>

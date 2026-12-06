@@ -1,8 +1,6 @@
 <div>
     <header class="detail-hero book-hero">
-        <a href="{{ route('library') }}" wire:navigate data-app-back class="back" aria-label="Back">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-        </a>
+        <x-back-button :href="route('library')" class="on-image" />
         @if ($book['cover_url'] ?? null)
             <img src="{{ $book['cover_url'] }}" alt="{{ $book['title'] }}" class="book-cover">
         @endif
